@@ -18,6 +18,7 @@ okhttp = "4.9.3"
 room = "2.8.4"
 navigation = "2.9.6"
 ksp = "2.3.4"
+javaxInject = "1"
 
 [libraries]
 # = {group = "", name = "", version.ref = ""}
@@ -41,6 +42,8 @@ room-ktx = {group = "androidx.room", name = "room-ktx", version.ref = "room"}
 room-ksp = {group = "androidx.room", name = "room-compiler", version.ref = "room"}
 
 navigation = {group = "androidx.navigation", name = "navigation-compose", version.ref = "navigation"}
+
+javax-inject = {group = "javax.inject", name = "javax.inject", version.ref = "javaxInject"}
 
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }

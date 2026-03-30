@@ -15,4 +15,5 @@ kotlin {
 dependencies {
     implementation(libs.coroutines.native.core)
     testImplementation(libs.coroutines.native.test)
+    implementation(libs.javax.inject)
 }
