@@ -2,9 +2,19 @@ package com.example.swapi.data.storage.entities
 
 import androidx.room.ColumnInfo
 import androidx.room.Entity
+import androidx.room.ForeignKey
 import androidx.room.PrimaryKey
 
-@Entity(tableName = "characters")
+@Entity(
+    tableName = "characters",
+    foreignKeys = [
+        ForeignKey(
+            entity = Species::class,
+            parentColumns = ["id"],
+            childColumns = ["species_id"]
+        )
+    ]
+)
 data class Character(
     @PrimaryKey
     val id: Long,
@@ -21,5 +31,6 @@ data class Character(
     val birthYear: String,
     val gender: String,
     val homeworld: String,
-    val species: String
+    @ColumnInfo(name = "species_id")
+    val speciesId: Long
 )
