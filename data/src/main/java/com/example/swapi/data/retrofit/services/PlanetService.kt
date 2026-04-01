@@ -7,5 +7,5 @@ import retrofit2.http.GET
 interface PlanetService {
 
     @GET("/planets/")
-    suspend fun getAllPlanets(): Response<List<PlanetResponse>>
+    suspend fun getAllPlanets(): Response<PlanetResponse>
 }
