@@ -7,15 +7,18 @@ import androidx.room.RoomDatabase
 import com.example.swapi.data.storage.dao.CharacterDao
 import com.example.swapi.data.storage.dao.CharacterInFilmDao
 import com.example.swapi.data.storage.dao.FilmDao
+import com.example.swapi.data.storage.dao.SpeciesDao
 import com.example.swapi.data.storage.entities.Character
 import com.example.swapi.data.storage.entities.CharacterInFilm
 import com.example.swapi.data.storage.entities.Film
+import com.example.swapi.data.storage.entities.Species
 
 @Database(
     entities = [
         Character::class,
         Film::class,
-        CharacterInFilm::class
+        CharacterInFilm::class,
+        Species::class
     ],
     version = 1,
     exportSchema = false
@@ -24,6 +27,7 @@ abstract class AppDb : RoomDatabase() {
     abstract fun characterDao(): CharacterDao
     abstract fun filmDao(): FilmDao
     abstract fun characterInFilmDao(): CharacterInFilmDao
+    abstract fun speciesDao(): SpeciesDao
 
     companion object {
         @Volatile
