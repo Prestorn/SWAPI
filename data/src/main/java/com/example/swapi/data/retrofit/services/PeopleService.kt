@@ -1,0 +1,11 @@
+package com.example.swapi.data.retrofit.services
+
+import com.example.swapi.data.retrofit.models.PeopleResponse
+import retrofit2.Response
+import retrofit2.http.GET
+
+interface PeopleService {
+
+    @GET("/people/")
+    suspend fun getAllPeople(): Response<PeopleResponse>
+}
