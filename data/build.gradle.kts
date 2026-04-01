@@ -44,6 +44,10 @@ dependencies {
     implementation(libs.coroutines.android)
     implementation(libs.hilt.impl)
     ksp(libs.hilt.ksp)
+    implementation(libs.retrofit.core)
+    implementation(libs.retrofit.gson)
+    implementation(libs.okhttp.core)
+    implementation(libs.okhttp.interceptor)
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
