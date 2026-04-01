@@ -7,5 +7,5 @@ import retrofit2.http.GET
 interface FilmService {
 
     @GET("/films/")
-    suspend fun getAllFilms(): Response<List<FilmResponse>>
+    suspend fun getAllFilms(): Response<FilmResponse>
 }
