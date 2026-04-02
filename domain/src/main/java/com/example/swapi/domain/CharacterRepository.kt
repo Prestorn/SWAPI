@@ -1,5 +1,6 @@
 package com.example.swapi.domain
 
+import com.example.swapi.domain.models.Character
 import kotlinx.coroutines.flow.Flow
 
 
