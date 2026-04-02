@@ -16,6 +16,7 @@ import com.example.swapi.domain.CharacterRepository
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import com.example.swapi.domain.models.Character as DomainCharacter
@@ -153,7 +154,30 @@ class CharacterRepositoryImpl @Inject constructor(
     }
 
     override suspend fun getCharacterDetails(id: Long): Flow<DomainCharacter> {
-        TODO("Not yet implemented")
+        val character = localDataSource.characterDao().getCharacterById(id)
+        val homeworld = localDataSource.planetDao().getPlanetById(character.first().homeworldId)
+        val films = localDataSource.characterInFilmDao().getAllFilmsWithCharacterById(character.first().id)
+
+        return character.map {
+            DomainCharacter(
+                id = it.id,
+                name = it.name,
+                height = it.height,
+                mass = it.mass,
+                hairColor = it.hairColor,
+                skinColor = it.skinColor,
+                eyeColor = it.eyeColor,
+                birthYear = it.birthYear,
+                gender = it.gender,
+                homeworld = (homeworld ?: "") as String,
+                films = films.first().map { film ->
+                    DomainCharacter.Film(
+                        title =  film.title,
+                        description = film.description
+                    )
+                }
+            )
+        }
     }
 
 
