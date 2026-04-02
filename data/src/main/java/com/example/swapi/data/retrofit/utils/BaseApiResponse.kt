@@ -20,5 +20,5 @@ abstract class BaseApiResponse {
         }
     }
 
-    private fun <T> makeErrorMessage(message: String) = NetworkResult.Error<T>(message = "Api call failed: $message", data = null)
+    private fun <T> makeErrorMessage(message: String) = NetworkResult.Error<T>(message = "Api call failed: $message")
 }

@@ -37,6 +37,7 @@ android {
 }
 
 dependencies {
+    implementation(project(":domain"))
 
     implementation(libs.room.ktx)
     implementation(libs.room.runtime)

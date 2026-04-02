@@ -30,7 +30,7 @@ data class Character(
     @ColumnInfo(name = "birth_year")
     val birthYear: String,
     val gender: String,
-    val homeworld: String,
+    val homeworldId: Long,
     @ColumnInfo(name = "species_id")
     val speciesId: Long
 )
