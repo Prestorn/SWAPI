@@ -9,7 +9,7 @@ import com.example.swapi.data.storage.entities.Species
 interface SpeciesDao {
 
     @Upsert
-    suspend fun upsert(species: List<Species>)
+    suspend fun upsertSpecies(species: List<Species>)
 
     @Query("SELECT * FROM species WHERE id = :id")
     suspend fun getSpeciesById(id: Long): Species?
