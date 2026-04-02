@@ -12,8 +12,8 @@ abstract class RemoteDataSource @Inject constructor(
     private val planetSource: PlanetService,
     private val speciesService: SpeciesService
 ) {
-    suspend fun getAllFilms() = filmService.getAllFilms()
-    suspend fun getAllPeople() = peopleService.getAllPeople()
-    suspend fun getAllPlanets() = planetSource.getAllPlanets()
-    suspend fun getAllSpecies() = speciesService.getAllSpecies()
+    suspend fun getAllFilms(page: Int) = filmService.getAllFilms(page)
+    suspend fun getAllPeople(page: Int) = peopleService.getAllPeople(page)
+    suspend fun getAllPlanets(page: Int) = planetSource.getAllPlanets(page)
+    suspend fun getAllSpecies(page: Int) = speciesService.getAllSpecies(page)
 }
