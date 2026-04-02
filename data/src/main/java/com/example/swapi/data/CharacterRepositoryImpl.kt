@@ -157,6 +157,7 @@ class CharacterRepositoryImpl @Inject constructor(
         val character = localDataSource.characterDao().getCharacterById(id)
         val homeworld = localDataSource.planetDao().getPlanetById(character.first().homeworldId)
         val films = localDataSource.characterInFilmDao().getAllFilmsWithCharacterById(character.first().id)
+        val species = localDataSource.speciesDao().getSpeciesById(character.first().speciesId)
 
         return character.map {
             DomainCharacter(
@@ -169,7 +170,8 @@ class CharacterRepositoryImpl @Inject constructor(
                 eyeColor = it.eyeColor,
                 birthYear = it.birthYear,
                 gender = it.gender,
-                homeworld = (homeworld ?: "") as String,
+                homeworld = homeworld?.name ?: "" ,
+                species = species?.name ?: "",
                 films = films.first().map { film ->
                     DomainCharacter.Film(
                         title =  film.title,
@@ -192,6 +194,7 @@ class CharacterRepositoryImpl @Inject constructor(
         birthYear = "",
         gender = "",
         homeworld = "",
+        species = "",
         films = emptyList()
     )
 

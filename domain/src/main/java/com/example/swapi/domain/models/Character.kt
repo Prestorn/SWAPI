@@ -11,6 +11,7 @@ data class Character(
     val birthYear: String,
     val gender: String,
     val homeworld: String,
+    val species: String,
     val films: List<Film>
 ) {
     class Film(val title: String, val description: String)
