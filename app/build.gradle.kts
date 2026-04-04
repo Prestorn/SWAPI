@@ -60,6 +60,7 @@ dependencies {
     implementation(libs.room.ktx)
     ksp(libs.room.ksp)
     implementation(libs.navigation)
+    implementation(libs.swiperefresh)
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
