@@ -1,4 +1,4 @@
-package com.example.swapi.presentation.characterList
+package com.example.swapi.presentation.ui.characterList
 
 import android.util.Log
 import androidx.lifecycle.ViewModel

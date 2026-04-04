@@ -5,8 +5,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
-import com.example.swapi.presentation.characterList.CharactersListScreen
-import com.example.swapi.presentation.characterList.CharactersListViewModel
+import com.example.swapi.presentation.ui.characterList.CharactersListScreen
+import com.example.swapi.presentation.ui.characterList.CharactersListViewModel
 import dagger.hilt.android.AndroidEntryPoint
 
 
