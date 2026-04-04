@@ -28,7 +28,7 @@ class CharacterRepositoryImpl @Inject constructor(
     private val remoteDataSource: RemoteDataSource
 ) : BaseApiResponse(), CharacterRepository {
 
-    override suspend fun getCharactersList(): Flow<List<DomainCharacter>> =
+    override fun getCharactersList(): Flow<List<DomainCharacter>> =
         localDataSource.characterDao().getAllCharacters().map { list ->
             list.map { it.mapToDomain() }
         }
@@ -172,7 +172,7 @@ class CharacterRepositoryImpl @Inject constructor(
                 gender = it.gender,
                 homeworld = homeworld?.name ?: "" ,
                 species = species?.name ?: "",
-                films = films.first().map { film ->
+                films = films.map { film ->
                     DomainCharacter.Film(
                         title =  film.title,
                         description = film.description

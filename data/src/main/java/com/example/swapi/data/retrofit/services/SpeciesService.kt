@@ -4,11 +4,10 @@ import com.example.swapi.data.retrofit.models.SpeciesResponse
 import retrofit2.Response
 import retrofit2.http.GET
 import retrofit2.http.Path
+import retrofit2.http.Query
 
 interface SpeciesService {
 
-    @GET("/species/{page}")
-    suspend fun getAllSpecies(
-        @Path("page") page: Int
-    ): Response<SpeciesResponse>
+    @GET("species/")
+    suspend fun getAllSpecies(@Query("page") page: Int): Response<SpeciesResponse>
 }

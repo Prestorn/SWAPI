@@ -4,11 +4,10 @@ import com.example.swapi.data.retrofit.models.FilmResponse
 import retrofit2.Response
 import retrofit2.http.GET
 import retrofit2.http.Path
+import retrofit2.http.Query
 
 interface FilmService {
 
-    @GET("/films/{page}")
-    suspend fun getAllFilms(
-        @Path("page") page: Int
-    ): Response<FilmResponse>
+    @GET("films/")
+    suspend fun getAllFilms(@Query("page") page: Int): Response<FilmResponse>
 }
