@@ -1,5 +1,7 @@
 package com.example.swapi.data.retrofit.models
 
+import com.google.gson.annotations.SerializedName
+
 data class FilmResponse(
     val count: Int,
     val next: String?,
@@ -11,10 +13,13 @@ data class FilmResponse(
         val created: String,
         val director: String,
         val edited: String,
+        @SerializedName("episode_id")
         val episodeId: Long,
+        @SerializedName("opening_crawl")
         val openingCrawl: String,
         val planets: List<String>,
         val producer: String,
+        @SerializedName("release_date")
         val releaseDate: String,
         val species: List<String>,
         val starships: List<String>,

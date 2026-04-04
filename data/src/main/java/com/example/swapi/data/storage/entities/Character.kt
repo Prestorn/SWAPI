@@ -19,8 +19,8 @@ data class Character(
     @PrimaryKey
     val id: Long,
     val name: String,
-    val height: Int,
-    val mass: Int,
+    val height: String,
+    val mass: String,
     @ColumnInfo(name = "hair_color")
     val hairColor: String,
     @ColumnInfo(name = "skin_color")

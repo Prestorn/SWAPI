@@ -1,5 +1,7 @@
 package com.example.swapi.data.retrofit.models
 
+import com.google.gson.annotations.SerializedName
+
 data class PlanetResponse(
     val count: Int,
     val next: String?,
@@ -14,10 +16,13 @@ data class PlanetResponse(
         val films: List<String>,
         val gravity: String,
         val name: String,
+        @SerializedName("orbital_period")
         val orbitalPeriod: String,
         val population: String,
         val residents: List<String>,
+        @SerializedName("rotation_period")
         val rotationPeriod: String,
+        @SerializedName("surface_water")
         val surfaceWater: String,
         val terrain: String,
         val url: String

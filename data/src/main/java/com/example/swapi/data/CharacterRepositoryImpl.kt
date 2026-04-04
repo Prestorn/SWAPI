@@ -1,5 +1,6 @@
 package com.example.swapi.data
 
+import android.util.Log
 import com.example.swapi.data.retrofit.RemoteDataSource
 import com.example.swapi.data.retrofit.models.FilmResponse
 import com.example.swapi.data.retrofit.models.PeopleResponse
@@ -57,21 +58,24 @@ class CharacterRepositoryImpl @Inject constructor(
     private suspend fun updateCharacters(): NetworkResult<Unit> {
         var page = 1
         do {
+            Log.d("!!!", "page1: $page")
             var result = safeApiCall { remoteDataSource.getAllPeople(page) }
             var requests = 1
 
             while (result !is NetworkResult.Success) {
+                Log.d("!!!", "requests: $requests\n${(result as NetworkResult.Error).message}")
                 if (requests == MAX_SERVER_REQUESTS) return NetworkResult.Error(
                     message = if (result is NetworkResult.Error) result.message else "Unknown error"
                 )
                 result = safeApiCall { remoteDataSource.getAllPeople(page) }
                 requests++
             }
-
+            Log.d("!!!", result.data.toString())
             localDataSource.characterDao().upsertCharacter(
                 characters = result.data!!.results.map { it.mapToDb() }
             )
             if (result.data.next != null) page++ else page = -1
+            Log.d("!!!", "page2: $page")
             
         } while (page != -1)
 
@@ -209,7 +213,7 @@ class CharacterRepositoryImpl @Inject constructor(
         birthYear = this.birthYear,
         gender = this.gender,
         homeworldId = extractIdFromUrl(this.homeworld),
-        speciesId = extractIdFromUrl(this.species[0])
+        speciesId = if (this.species.isEmpty()) 1L else extractIdFromUrl(this.species[0])
     )
     
     private fun PlanetResponse.Planet.mapToDb(): Planet = Planet(
