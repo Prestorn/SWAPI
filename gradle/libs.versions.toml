@@ -19,7 +19,6 @@ room = "2.8.4"
 navigation = "2.9.6"
 ksp = "2.3.4"
 javaxInject = "1"
-swiperefresh = "1.1.0"
 
 [libraries]
 # = {group = "", name = "", version.ref = ""}
@@ -45,8 +44,6 @@ room-ksp = {group = "androidx.room", name = "room-compiler", version.ref = "room
 navigation = {group = "androidx.navigation", name = "navigation-compose", version.ref = "navigation"}
 
 javax-inject = {group = "javax.inject", name = "javax.inject", version.ref = "javaxInject"}
-
-swiperefresh = {group = "androidx.swiperefreshlayout", name = "swiperefreshlayout", version.ref = "swiperefresh"}
 
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
