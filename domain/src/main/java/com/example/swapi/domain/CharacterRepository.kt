@@ -10,5 +10,5 @@ interface CharacterRepository {
 
     suspend fun <T> updateData(): T
 
-    suspend fun getCharacterDetails(id: Long): Flow<Character>
+    fun getCharacterDetails(id: Long): Flow<Character>
 }

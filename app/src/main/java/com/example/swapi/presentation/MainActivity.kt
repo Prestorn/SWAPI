@@ -1,7 +1,6 @@
 package com.example.swapi.presentation
 
 import android.os.Bundle
-import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -56,7 +55,6 @@ class MainActivity : ComponentActivity() {
                         arguments = listOf(navArgument(CHARACTER_ID) { type = NavType.LongType })
                     ) { backStackEntry ->
                         val id = backStackEntry.arguments?.getLong(CHARACTER_ID) ?: -1L
-                        Log.d("!!!", id.toString())
                         CharacterDetailsScreen(
                             characterId = id,
                             characterDetailsViewModel = characterDetailsViewModel,
