@@ -1,47 +1,72 @@
 package com.example.swapi.presentation
 
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.activity.viewModels
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import com.example.swapi.ui.theme.SWAPITheme
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import com.example.swapi.presentation.ui.characterDetails.CharacterDetailsScreen
+import com.example.swapi.presentation.ui.characterDetails.CharacterDetailsViewModel
+import com.example.swapi.presentation.ui.characterList.CharactersListScreen
+import com.example.swapi.presentation.ui.characterList.CharactersListViewModel
+import com.example.swapi.presentation.ui.utils.CHARACTER_ID
+import com.example.swapi.presentation.ui.utils.Routes
+import com.example.swapi.ui.theme.BackgroundColor
+import dagger.hilt.android.AndroidEntryPoint
 
+
+@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+
+    private val charactersListViewModel: CharactersListViewModel by viewModels()
+    private val characterDetailsViewModel: CharacterDetailsViewModel by viewModels()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            SWAPITheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
+            Scaffold(
+                modifier = Modifier.background(BackgroundColor)
+            ) { paddingValues ->
+                val navController = rememberNavController()
+                NavHost(
+                    navController = navController,
+                    startDestination = Routes.CharactersList.route,
+                    modifier = Modifier.padding(paddingValues)
+                ) {
+                    composable(Routes.CharactersList.route) {
+                        CharactersListScreen(
+                            viewModel = charactersListViewModel,
+                            onListItemClicked = { id ->
+                                navController.navigate(Routes.CharacterDetails.createRoute(id))
+                                                },
+                        )
+                    }
+                    composable(
+                        route =  Routes.CharacterDetails.route,
+                        arguments = listOf(navArgument(CHARACTER_ID) { type = NavType.LongType })
+                    ) { backStackEntry ->
+                        val id = backStackEntry.arguments?.getLong(CHARACTER_ID) ?: -1L
+                        Log.d("!!!", id.toString())
+                        CharacterDetailsScreen(
+                            characterId = id,
+                            characterDetailsViewModel = characterDetailsViewModel,
+                            onBack = { navController.popBackStack() }
+                        )
+                    }
                 }
             }
         }
-    }
-}
-
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    SWAPITheme {
-        Greeting("Android")
     }
 }

@@ -9,6 +9,7 @@ import com.example.swapi.data.retrofit.utils.BaseApiResponse
 import com.example.swapi.data.retrofit.utils.NetworkResult
 import com.example.swapi.data.storage.AppDb
 import com.example.swapi.data.storage.entities.Character
+import com.example.swapi.data.storage.entities.CharacterInFilm
 import com.example.swapi.data.storage.entities.Film
 import com.example.swapi.data.storage.entities.Planet
 import com.example.swapi.data.storage.entities.Species
@@ -28,22 +29,22 @@ class CharacterRepositoryImpl @Inject constructor(
     private val remoteDataSource: RemoteDataSource
 ) : BaseApiResponse(), CharacterRepository {
 
-    override suspend fun getCharactersList(): Flow<List<DomainCharacter>> =
+    override fun getCharactersList(): Flow<List<DomainCharacter>> =
         localDataSource.characterDao().getAllCharacters().map { list ->
             list.map { it.mapToDomain() }
         }
 
     override suspend fun <T> updateData(): T {
         return coroutineScope {
-            val charactersResponse = async { updateCharacters() }
+            val filmsResponse = async { updateFilms() }
             val planetsResponse = async { updatePlanets() }
             val speciesResponse = async { updateSpecies() }
-            val filmsResponse = async { updateFilms() }
+            val charactersResponse = async { updateCharacters() }
 
-            val charactersResult = charactersResponse.await() is NetworkResult.Success
+            val filmsResult = filmsResponse.await() is NetworkResult.Success
             val planetsResult = planetsResponse.await() is NetworkResult.Success
             val speciesResult = speciesResponse.await() is NetworkResult.Success
-            val filmsResult = filmsResponse.await() is NetworkResult.Success
+            val charactersResult = charactersResponse.await() is NetworkResult.Success
 
             if (charactersResult && planetsResult && speciesResult && filmsResult) {
                 NetworkResult.Success<Unit>(data = null) as T
@@ -67,12 +68,19 @@ class CharacterRepositoryImpl @Inject constructor(
                 result = safeApiCall { remoteDataSource.getAllPeople(page) }
                 requests++
             }
-
             localDataSource.characterDao().upsertCharacter(
                 characters = result.data!!.results.map { it.mapToDb() }
             )
+            result.data.results.forEach { character ->
+                val characterId = extractIdFromUrl(character.url)
+                val films = mutableListOf<CharacterInFilm>()
+                character.films.forEach { filmUrl ->
+                    films.add(CharacterInFilm(characterId, extractIdFromUrl(filmUrl)))
+                }
+                localDataSource.characterInFilmDao().insertCharacterInFilm(films)
+            }
             if (result.data.next != null) page++ else page = -1
-            
+
         } while (page != -1)
 
         return NetworkResult.Success(data = null)
@@ -172,7 +180,7 @@ class CharacterRepositoryImpl @Inject constructor(
                 gender = it.gender,
                 homeworld = homeworld?.name ?: "" ,
                 species = species?.name ?: "",
-                films = films.first().map { film ->
+                films = films.map { film ->
                     DomainCharacter.Film(
                         title =  film.title,
                         description = film.description
@@ -209,7 +217,7 @@ class CharacterRepositoryImpl @Inject constructor(
         birthYear = this.birthYear,
         gender = this.gender,
         homeworldId = extractIdFromUrl(this.homeworld),
-        speciesId = extractIdFromUrl(this.species[0])
+        speciesId = if (this.species.isEmpty()) 1L else extractIdFromUrl(this.species[0])
     )
     
     private fun PlanetResponse.Planet.mapToDb(): Planet = Planet(

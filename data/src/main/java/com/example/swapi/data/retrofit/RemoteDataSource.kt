@@ -6,7 +6,7 @@ import com.example.swapi.data.retrofit.services.PlanetService
 import com.example.swapi.data.retrofit.services.SpeciesService
 import javax.inject.Inject
 
-abstract class RemoteDataSource @Inject constructor(
+class RemoteDataSource @Inject constructor(
     private val filmService: FilmService,
     private val peopleService: PeopleService,
     private val planetSource: PlanetService,
