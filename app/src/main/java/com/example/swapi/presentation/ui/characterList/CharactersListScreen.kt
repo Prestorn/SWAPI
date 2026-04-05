@@ -6,18 +6,33 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -55,6 +70,7 @@ private fun CharactersListScreenContent(
     onListItemClicked: (Long) -> Unit
 ) {
     val isRefreshing = updateResult is NetworkResult.Loading
+    var searchText by remember { mutableStateOf("") }
 
     Column(
         modifier = Modifier
@@ -73,15 +89,34 @@ private fun CharactersListScreenContent(
         Card(
             modifier = Modifier.padding(top = 20.dp).fillMaxWidth(),
             colors = CardDefaults.cardColors(containerColor = ListItemBackgroundColor),
-            border = BorderStroke(1.dp, MainLabelColor)
+            border = BorderStroke(1.dp, MainLabelColor),
+            shape = RoundedCornerShape(30.dp)
         ) {
-            Text(
-                text = "Search characters...",
-                modifier = Modifier.padding(10.dp)
+            TextField(
+                value = searchText,
+                onValueChange = { searchText = it },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 1.dp),
+                colors = TextFieldDefaults.colors(
+                    focusedContainerColor = ListItemBackgroundColor,
+                    unfocusedContainerColor = ListItemBackgroundColor,
+                    focusedIndicatorColor = Color.Transparent
+                ),
+                placeholder = { Text(text = "Search characters...") },
+                singleLine = true,
+                trailingIcon = {
+                    if (searchText.isNotEmpty()) {
+                        IconButton(
+                            onClick = { searchText = "" }
+                        ) { Icon(
+                            imageVector = Icons.Default.Clear,
+                            contentDescription = "Clear search text"
+                        )}
+                    }
+                }
             )
         }
-
-        if (characters.isEmpty()) {
+        val filteredCharacters = characters.filter { it.name.contains(searchText, ignoreCase = true) }
+        if (filteredCharacters.isEmpty()) {
             Text(text ="No characters found", modifier = Modifier.padding(top = 10.dp))
         } else {
             PullToRefreshBox(
@@ -90,7 +125,7 @@ private fun CharactersListScreenContent(
                 modifier = Modifier.padding(top = 10.dp)
             ) {
                 LazyColumn {
-                    items(items = characters) { character ->
+                    items(items = filteredCharacters) { character ->
                         CharacterListItem(
                             character = character,
                             onItemClicked = onListItemClicked
