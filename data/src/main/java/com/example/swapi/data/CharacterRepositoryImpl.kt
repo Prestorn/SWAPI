@@ -14,10 +14,12 @@ import com.example.swapi.data.storage.entities.Film
 import com.example.swapi.data.storage.entities.Planet
 import com.example.swapi.data.storage.entities.Species
 import com.example.swapi.domain.CharacterRepository
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import com.example.swapi.domain.models.Character as DomainCharacter
@@ -161,34 +163,32 @@ class CharacterRepositoryImpl @Inject constructor(
         return NetworkResult.Success(data = null)
     }
 
-    override suspend fun getCharacterDetails(id: Long): Flow<DomainCharacter> {
-        val character = localDataSource.characterDao().getCharacterById(id)
-        val homeworld = localDataSource.planetDao().getPlanetById(character.first().homeworldId)
-        val films = localDataSource.characterInFilmDao().getAllFilmsWithCharacterById(character.first().id)
-        val species = localDataSource.speciesDao().getSpeciesById(character.first().speciesId)
-
-        return character.map {
-            DomainCharacter(
-                id = it.id,
-                name = it.name,
-                height = it.height,
-                mass = it.mass,
-                hairColor = it.hairColor,
-                skinColor = it.skinColor,
-                eyeColor = it.eyeColor,
-                birthYear = it.birthYear,
-                gender = it.gender,
-                homeworld = homeworld?.name ?: "" ,
-                species = species?.name ?: "",
-                films = films.map { film ->
-                    DomainCharacter.Film(
-                        title =  film.title,
-                        description = film.description
-                    )
-                }
-            )
-        }
-    }
+    override fun getCharacterDetails(id: Long): Flow<DomainCharacter> = combine(
+        localDataSource.characterDao().getCharacterById(id),
+        localDataSource.planetDao().getPlanetByCharacterId(id),
+        localDataSource.characterInFilmDao().getAllFilmsWithCharacterById(id).map { it },
+        localDataSource.speciesDao().getSpeciesByCharacterId(id)
+    ) { character, homeworld, films, species ->
+        DomainCharacter(
+            id = character.id,
+            name = character.name,
+            height = character.height,
+            mass = character.mass,
+            hairColor = character.hairColor,
+            skinColor = character.skinColor,
+            eyeColor = character.eyeColor,
+            birthYear = character.birthYear,
+            gender = character.gender,
+            homeworld = homeworld?.name.orEmpty(),
+            species = species?.name.orEmpty(),
+            films = films.map { film ->
+                DomainCharacter.Film(
+                    title = film.title,
+                    description = film.description
+                )
+            }
+        )
+    }.flowOn(Dispatchers.IO)
 
 
     private fun Character.mapToDomain(): DomainCharacter = DomainCharacter(

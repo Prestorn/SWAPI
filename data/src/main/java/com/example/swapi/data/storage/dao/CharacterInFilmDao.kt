@@ -17,5 +17,5 @@ interface CharacterInFilmDao {
     @Query("SELECT films.id, films.title, films.description FROM " +
             "films INNER JOIN character_in_film ON films.id = character_in_film.film_id " +
             "WHERE character_in_film.character_id = :id")
-    suspend fun getAllFilmsWithCharacterById(id: Long): List<Film>
+    fun getAllFilmsWithCharacterById(id: Long): Flow<List<Film>>
 }

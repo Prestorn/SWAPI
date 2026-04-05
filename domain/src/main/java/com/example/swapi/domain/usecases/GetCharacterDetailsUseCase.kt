@@ -6,5 +6,5 @@ import javax.inject.Inject
 class GetCharacterDetailsUseCase @Inject constructor (
     private val repository: CharacterRepository
 ) {
-    suspend operator fun invoke(id: Long) = repository.getCharacterDetails(id)
+    operator fun invoke(id: Long) = repository.getCharacterDetails(id)
 }
