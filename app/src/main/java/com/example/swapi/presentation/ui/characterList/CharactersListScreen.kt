@@ -1,6 +1,7 @@
 package com.example.swapi.presentation.ui.characterList
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -40,7 +41,8 @@ fun CharactersListScreen(
     CharactersListScreenContent(
         characters = charactersList.value,
         updateResult = updateState.value,
-        onRefresh = viewModel::updateData
+        onRefresh = viewModel::updateData,
+        onListItemClicked = onListItemClicked
     )
 }
 
@@ -49,10 +51,10 @@ fun CharactersListScreen(
 private fun CharactersListScreenContent(
     characters: List<Character>,
     updateResult: NetworkResult<Unit>,
-    onRefresh: () -> Unit
+    onRefresh: () -> Unit,
+    onListItemClicked: (Long) -> Unit
 ) {
     val isRefreshing = updateResult is NetworkResult.Loading
-    //val isRefreshing = false
 
     Column(
         modifier = Modifier
@@ -89,7 +91,10 @@ private fun CharactersListScreenContent(
             ) {
                 LazyColumn {
                     items(items = characters) { character ->
-                        CharacterListItem(character)
+                        CharacterListItem(
+                            character = character,
+                            onItemClicked = onListItemClicked
+                        )
                     }
                 }
             }
@@ -98,17 +103,24 @@ private fun CharactersListScreenContent(
 }
 
 @Composable
-private fun CharacterListItem(character: Character) {
+private fun CharacterListItem(
+    character: Character,
+    onItemClicked: (Long) -> Unit
+) {
     val text = "Height: ${character.height} cm, " +
             "Mass: ${character.mass} kg, " +
             "Hair: ${character.hairColor}, " +
             "Eyes: ${character.eyeColor}"
-    BaseListItem(
-        label = character.name,
-        text = text,
-        labelColor = MainLabelColor,
-        labelWeight = FontWeight.Normal
-    )
+    Box(
+        modifier = Modifier.clickable { onItemClicked(character.id) }
+    ) {
+        BaseListItem(
+            label = character.name,
+            text = text,
+            labelColor = MainLabelColor,
+            labelWeight = FontWeight.Normal
+        )
+    }
 }
 
 @Composable
@@ -162,7 +174,8 @@ private fun CharactersListScreenPreview() {
                     ),
                 ),
                 updateResult = NetworkResult.Success(null),
-                onRefresh = {}
+                onRefresh = {},
+                onListItemClicked = {}
             )
         }
     }
