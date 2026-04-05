@@ -9,6 +9,7 @@ import com.example.swapi.data.retrofit.utils.BaseApiResponse
 import com.example.swapi.data.retrofit.utils.NetworkResult
 import com.example.swapi.data.storage.AppDb
 import com.example.swapi.data.storage.entities.Character
+import com.example.swapi.data.storage.entities.CharacterInFilm
 import com.example.swapi.data.storage.entities.Film
 import com.example.swapi.data.storage.entities.Planet
 import com.example.swapi.data.storage.entities.Species
@@ -35,15 +36,15 @@ class CharacterRepositoryImpl @Inject constructor(
 
     override suspend fun <T> updateData(): T {
         return coroutineScope {
-            val charactersResponse = async { updateCharacters() }
+            val filmsResponse = async { updateFilms() }
             val planetsResponse = async { updatePlanets() }
             val speciesResponse = async { updateSpecies() }
-            val filmsResponse = async { updateFilms() }
+            val charactersResponse = async { updateCharacters() }
 
-            val charactersResult = charactersResponse.await() is NetworkResult.Success
+            val filmsResult = filmsResponse.await() is NetworkResult.Success
             val planetsResult = planetsResponse.await() is NetworkResult.Success
             val speciesResult = speciesResponse.await() is NetworkResult.Success
-            val filmsResult = filmsResponse.await() is NetworkResult.Success
+            val charactersResult = charactersResponse.await() is NetworkResult.Success
 
             if (charactersResult && planetsResult && speciesResult && filmsResult) {
                 NetworkResult.Success<Unit>(data = null) as T
@@ -70,6 +71,14 @@ class CharacterRepositoryImpl @Inject constructor(
             localDataSource.characterDao().upsertCharacter(
                 characters = result.data!!.results.map { it.mapToDb() }
             )
+            result.data.results.forEach { character ->
+                val characterId = extractIdFromUrl(character.url)
+                val films = mutableListOf<CharacterInFilm>()
+                character.films.forEach { filmUrl ->
+                    films.add(CharacterInFilm(characterId, extractIdFromUrl(filmUrl)))
+                }
+                localDataSource.characterInFilmDao().insertCharacterInFilm(films)
+            }
             if (result.data.next != null) page++ else page = -1
 
         } while (page != -1)

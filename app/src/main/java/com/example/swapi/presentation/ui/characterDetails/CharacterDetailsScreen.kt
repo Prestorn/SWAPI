@@ -1,5 +1,6 @@
 package com.example.swapi.presentation.ui.characterDetails
 
+import android.util.Log
 import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -45,6 +46,7 @@ fun CharacterDetailsScreen(
     val character by characterDetailsViewModel.characterDetails.collectAsStateWithLifecycle(
         initialValue = null
     )
+    Log.d("!!!", "CharacterDetailsScreen: $character")
     character?.let {
         CharacterDetailsScreenContent(
             character = it,
