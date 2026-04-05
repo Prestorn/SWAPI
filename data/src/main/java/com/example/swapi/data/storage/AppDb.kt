@@ -23,7 +23,7 @@ import com.example.swapi.data.storage.entities.Species
         Species::class,
         Planet::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 abstract class AppDb : RoomDatabase() {

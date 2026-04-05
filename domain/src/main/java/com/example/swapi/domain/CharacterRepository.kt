@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.Flow
 
 interface CharacterRepository {
 
-    suspend fun getCharactersList(): Flow<List<Character>>
+    fun getCharactersList(): Flow<List<Character>>
 
     suspend fun <T> updateData(): T
 

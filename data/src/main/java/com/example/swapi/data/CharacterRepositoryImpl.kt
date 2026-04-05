@@ -28,7 +28,7 @@ class CharacterRepositoryImpl @Inject constructor(
     private val remoteDataSource: RemoteDataSource
 ) : BaseApiResponse(), CharacterRepository {
 
-    override suspend fun getCharactersList(): Flow<List<DomainCharacter>> =
+    override fun getCharactersList(): Flow<List<DomainCharacter>> =
         localDataSource.characterDao().getAllCharacters().map { list ->
             list.map { it.mapToDomain() }
         }
@@ -67,12 +67,11 @@ class CharacterRepositoryImpl @Inject constructor(
                 result = safeApiCall { remoteDataSource.getAllPeople(page) }
                 requests++
             }
-
             localDataSource.characterDao().upsertCharacter(
                 characters = result.data!!.results.map { it.mapToDb() }
             )
             if (result.data.next != null) page++ else page = -1
-            
+
         } while (page != -1)
 
         return NetworkResult.Success(data = null)
@@ -172,7 +171,7 @@ class CharacterRepositoryImpl @Inject constructor(
                 gender = it.gender,
                 homeworld = homeworld?.name ?: "" ,
                 species = species?.name ?: "",
-                films = films.first().map { film ->
+                films = films.map { film ->
                     DomainCharacter.Film(
                         title =  film.title,
                         description = film.description
@@ -209,7 +208,7 @@ class CharacterRepositoryImpl @Inject constructor(
         birthYear = this.birthYear,
         gender = this.gender,
         homeworldId = extractIdFromUrl(this.homeworld),
-        speciesId = extractIdFromUrl(this.species[0])
+        speciesId = if (this.species.isEmpty()) 1L else extractIdFromUrl(this.species[0])
     )
     
     private fun PlanetResponse.Planet.mapToDb(): Planet = Planet(
