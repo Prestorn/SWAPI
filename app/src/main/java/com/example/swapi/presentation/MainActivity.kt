@@ -5,9 +5,11 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -20,7 +22,7 @@ import com.example.swapi.presentation.ui.characterList.CharactersListScreen
 import com.example.swapi.presentation.ui.characterList.CharactersListViewModel
 import com.example.swapi.presentation.ui.utils.CHARACTER_ID
 import com.example.swapi.presentation.ui.utils.Routes
-import com.example.swapi.ui.theme.BackgroundColor
+import com.example.swapi.presentation.ui.theme.SWAPITheme
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -33,36 +35,44 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            Scaffold(
-                modifier = Modifier.background(BackgroundColor)
-            ) { paddingValues ->
-                val navController = rememberNavController()
-                NavHost(
-                    navController = navController,
-                    startDestination = Routes.CharactersList.route,
-                    modifier = Modifier.padding(paddingValues)
-                ) {
-                    composable(Routes.CharactersList.route) {
-                        CharactersListScreen(
-                            viewModel = charactersListViewModel,
-                            onListItemClicked = { id ->
-                                navController.navigate(Routes.CharacterDetails.createRoute(id))
-                                                },
-                        )
-                    }
-                    composable(
-                        route =  Routes.CharacterDetails.route,
-                        arguments = listOf(navArgument(CHARACTER_ID) { type = NavType.LongType })
-                    ) { backStackEntry ->
-                        val id = backStackEntry.arguments?.getLong(CHARACTER_ID) ?: -1L
-                        CharacterDetailsScreen(
-                            characterId = id,
-                            characterDetailsViewModel = characterDetailsViewModel,
-                            onBack = { navController.popBackStack() }
-                        )
+            SWAPITheme(
+                dynamicColor = false
+            ) {
+                val snackbarHostState = remember { SnackbarHostState() }
+                Scaffold(
+                    //modifier = Modifier.background(BackgroundColor),
+                    snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
+                ) { paddingValues ->
+                    val navController = rememberNavController()
+                    NavHost(
+                        navController = navController,
+                        startDestination = Routes.CharactersList.route,
+                        modifier = Modifier.padding(paddingValues)
+                    ) {
+                        composable(Routes.CharactersList.route) {
+                            CharactersListScreen(
+                                viewModel = charactersListViewModel,
+                                onListItemClicked = { id ->
+                                    navController.navigate(Routes.CharacterDetails.createRoute(id))
+                                },
+                                snackbarHostState = snackbarHostState
+                            )
+                        }
+                        composable(
+                            route =  Routes.CharacterDetails.route,
+                            arguments = listOf(navArgument(CHARACTER_ID) { type = NavType.LongType })
+                        ) { backStackEntry ->
+                            val id = backStackEntry.arguments?.getLong(CHARACTER_ID) ?: -1L
+                            CharacterDetailsScreen(
+                                characterId = id,
+                                characterDetailsViewModel = characterDetailsViewModel,
+                                onBack = { navController.popBackStack() }
+                            )
+                        }
                     }
                 }
             }
+
         }
     }
 }
