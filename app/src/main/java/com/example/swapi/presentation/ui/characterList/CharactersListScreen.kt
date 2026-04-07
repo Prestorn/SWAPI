@@ -18,9 +18,9 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -43,8 +43,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.swapi.data.retrofit.utils.NetworkResult
 import com.example.swapi.domain.models.Character
 import com.example.swapi.presentation.ui.utils.BaseListItem
-import com.example.swapi.ui.theme.ListItemBackgroundColor
-import com.example.swapi.ui.theme.MainLabelColor
+import com.example.swapi.presentation.ui.theme.MainLabelColorLight
+import com.example.swapi.presentation.ui.theme.SWAPITheme
 
 @Composable
 fun CharactersListScreen(
@@ -84,7 +84,6 @@ private fun CharactersListScreenContent(
                     message = "Data updated successfully",
                     duration = SnackbarDuration.Short
                 )
-
             }
 
             is NetworkResult.Error -> snackbarHostState.showSnackbar(
@@ -103,18 +102,18 @@ private fun CharactersListScreenContent(
     ) {
         Text(
             text = "Star Wars Characters",
-            color = MainLabelColor,
             fontWeight = FontWeight.Medium,
             fontSize = 20.sp,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            color = MaterialTheme.colorScheme.onBackground
         )
 
         Card(
             modifier = Modifier
                 .padding(top = 20.dp)
                 .fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = ListItemBackgroundColor),
-            border = BorderStroke(1.dp, MainLabelColor),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            border = BorderStroke(1.dp, MainLabelColorLight),
             shape = RoundedCornerShape(30.dp)
         ) {
             TextField(
@@ -124,9 +123,11 @@ private fun CharactersListScreenContent(
                     .fillMaxWidth()
                     .heightIn(min = 1.dp),
                 colors = TextFieldDefaults.colors(
-                    focusedContainerColor = ListItemBackgroundColor,
-                    unfocusedContainerColor = ListItemBackgroundColor,
-                    focusedIndicatorColor = Color.Transparent
+                    focusedContainerColor = MaterialTheme.colorScheme.surface,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                    focusedIndicatorColor = Color.Transparent,
+                    focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                    unfocusedIndicatorColor = MaterialTheme.colorScheme.onSurface
                 ),
                 placeholder = { Text(text = "Search characters...") },
                 singleLine = true,
@@ -182,67 +183,179 @@ private fun CharacterListItem(
         BaseListItem(
             label = character.name,
             text = text,
-            labelColor = MainLabelColor,
+            labelColor = MainLabelColorLight,
             labelWeight = FontWeight.Normal
         )
     }
 }
 
 @Composable
-@Preview(showBackground = true, showSystemUi = true)
-private fun CharactersListScreenPreview() {
-    Scaffold { paddingValues ->
-        Box(modifier = Modifier.padding(paddingValues)) {
-            CharactersListScreenContent(
-                characters = listOf(
-                    Character(
-                        id = -1,
-                        name = "Luke Skywalker",
-                        height = "172",
-                        mass = "77",
-                        hairColor = "blond",
-                        skinColor = "",
-                        eyeColor = "blue",
-                        birthYear = "",
-                        gender = "",
-                        homeworld = "",
-                        species = "",
-                        films = emptyList()
+@Preview(showSystemUi = true)
+private fun CharactersListScreenPreviewLight() {
+    SWAPITheme(
+        darkTheme = false,
+        dynamicColor = false
+    ) {
+        Scaffold { paddingValues ->
+            Box(modifier = Modifier.padding(paddingValues)) {
+                CharactersListScreenContent(
+                    characters = listOf(
+                        Character(
+                            id = -1,
+                            name = "Luke Skywalker",
+                            height = "172",
+                            mass = "77",
+                            hairColor = "blond",
+                            skinColor = "",
+                            eyeColor = "blue",
+                            birthYear = "",
+                            gender = "",
+                            homeworld = "",
+                            species = "",
+                            films = emptyList()
+                        ),
+                        Character(
+                            id = -1,
+                            name = "C-3PO",
+                            height = "167",
+                            mass = "75",
+                            hairColor = "n/a",
+                            skinColor = "",
+                            eyeColor = "yellow",
+                            birthYear = "",
+                            gender = "",
+                            homeworld = "",
+                            species = "",
+                            films = emptyList()
+                        ),
+                        Character(
+                            id = -1,
+                            name = "R2-D2",
+                            height = "96",
+                            mass = "32",
+                            hairColor = "n/a",
+                            skinColor = "",
+                            eyeColor = "red",
+                            birthYear = "",
+                            gender = "",
+                            homeworld = "",
+                            species = "",
+                            films = emptyList()
+                        ),
                     ),
-                    Character(
-                        id = -1,
-                        name = "C-3PO",
-                        height = "167",
-                        mass = "75",
-                        hairColor = "n/a",
-                        skinColor = "",
-                        eyeColor = "yellow",
-                        birthYear = "",
-                        gender = "",
-                        homeworld = "",
-                        species = "",
-                        films = emptyList()
-                    ),
-                    Character(
-                        id = -1,
-                        name = "R2-D2",
-                        height = "96",
-                        mass = "32",
-                        hairColor = "n/a",
-                        skinColor = "",
-                        eyeColor = "red",
-                        birthYear = "",
-                        gender = "",
-                        homeworld = "",
-                        species = "",
-                        films = emptyList()
-                    ),
-                ),
-                updateResult = NetworkResult.Success(null),
-                onRefresh = {},
-                onListItemClicked = {},
-                snackbarHostState = SnackbarHostState()
-            )
+                    updateResult = NetworkResult.Success(null),
+                    onRefresh = {},
+                    onListItemClicked = {},
+                    snackbarHostState = SnackbarHostState()
+                )
+            }
         }
     }
 }
+
+@Composable
+@Preview(showSystemUi = true)
+private fun CharactersListScreenPreviewDark() {
+    SWAPITheme(
+        darkTheme = true,
+        dynamicColor = false
+    ) {
+        Scaffold { paddingValues ->
+            Box(modifier = Modifier.padding(paddingValues)) {
+                CharactersListScreenContent(
+                    characters = listOf(
+                        Character(
+                            id = -1,
+                            name = "Luke Skywalker",
+                            height = "172",
+                            mass = "77",
+                            hairColor = "blond",
+                            skinColor = "",
+                            eyeColor = "blue",
+                            birthYear = "",
+                            gender = "",
+                            homeworld = "",
+                            species = "",
+                            films = emptyList()
+                        ),
+                        Character(
+                            id = -1,
+                            name = "C-3PO",
+                            height = "167",
+                            mass = "75",
+                            hairColor = "n/a",
+                            skinColor = "",
+                            eyeColor = "yellow",
+                            birthYear = "",
+                            gender = "",
+                            homeworld = "",
+                            species = "",
+                            films = emptyList()
+                        ),
+                        Character(
+                            id = -1,
+                            name = "R2-D2",
+                            height = "96",
+                            mass = "32",
+                            hairColor = "n/a",
+                            skinColor = "",
+                            eyeColor = "red",
+                            birthYear = "",
+                            gender = "",
+                            homeworld = "",
+                            species = "",
+                            films = emptyList()
+                        ),
+                    ),
+                    updateResult = NetworkResult.Success(null),
+                    onRefresh = {},
+                    onListItemClicked = {},
+                    snackbarHostState = SnackbarHostState()
+                )
+            }
+        }
+    }
+}
+
+//@Composable
+//@Preview(showSystemUi = true)
+//private fun Test() {
+//    Scaffold { paddingValues ->
+//        Column(modifier = Modifier.padding(paddingValues)) {
+//            SWAPITheme(
+//                darkTheme = false,
+//                dynamicColor = false
+//            ) {
+//                Box(
+//                    modifier = Modifier
+//                        .fillMaxSize()
+//                        .weight(1f)
+//                        .background(MaterialTheme.colorScheme.background)
+//                ) {
+//                    Text(
+//                        text = "Hello",
+//                        color = MaterialTheme.colorScheme.testColor
+//                    )
+//                }
+//            }
+//
+//            SWAPITheme(
+//                darkTheme = true,
+//                dynamicColor = false
+//            ) {
+//                Box(
+//                    modifier = Modifier
+//                        .fillMaxSize()
+//                        .weight(1f)
+//                        .background(MaterialTheme.colorScheme.background)
+//                ) {
+//                    Text(
+//                        text = "Hello",
+//                        color = MaterialTheme.colorScheme.testColor
+//                    )
+//                }
+//            }
+//        }
+//    }
+//
+//}
